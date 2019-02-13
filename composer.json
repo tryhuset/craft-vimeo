@@ -2,7 +2,7 @@
   "name": "apt/craft-vimeo",
   "description": "Add vimeo field",
   "type": "craft-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "craft",
     "cms",
@@ -19,7 +19,7 @@
   ],
   "require": {
     "craftcms/cms": "3.*",
-    "vimeo/vimeo-api": "^3.0",
+    "vimeo/vimeo-api": "^3.0.2",
     "elvanto/litemoji": "^1.4"
   },
   "autoload": {
