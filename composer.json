@@ -1,0 +1,39 @@
+{
+  "name": "apt/craft-vimeo",
+  "description": "Add vimeo field",
+  "type": "craft-plugin",
+  "version": "1.0.0",
+  "keywords": [
+    "craft",
+    "cms",
+    "craftcms",
+    "craft-plugin",
+    "craft vimeo"
+  ],
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Thomas Sømoen",
+      "homepage": "https://apt.no/"
+    }
+  ],
+  "require": {
+    "craftcms/cms": "3.*"
+  },
+  "autoload": {
+    "psr-4": {
+      "apt\\craftvimeo\\": "src/"
+    }
+  },
+  "extra": {
+    "name": "Craft Vimeo",
+    "handle": "craft-vimeo",
+    "hasCpSettings": true,
+    "hasCpSection": false,
+    "changelogUrl": "https://git1.apt.no/open/craft-vimeo/blob/master/CHANGELOG.md",
+    "components": {
+      "vimeo": "apt\\craftvimeo\\services\\Vimeo"
+    },
+    "class": "apt\\craftvimeo\\CraftVimeo"
+  }
+}

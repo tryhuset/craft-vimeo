@@ -1,0 +1,45 @@
+{# @var craft \craft\web\twig\variables\CraftVariable #}
+{#
+/**
+ * Craft Vimeo plugin for Craft CMS 3.x
+ *
+ * Craft Vimeo Settings.twig
+ *
+ * @author    Thomas Sømoen
+ * @copyright Copyright (c) 2019 Thomas Sømoen
+ * @link      https://apt.no/
+ * @package   CraftVimeo
+ * @since     1.0.0
+ */
+#}
+
+{% import "_includes/forms" as forms %}
+
+{% do view.registerAssetBundle("apt\\craftvimeo\\assetbundles\\craftvimeo\\CraftVimeoAsset") %}
+
+{{ forms.autosuggestField({
+    label: 'Client id',
+    id: 'client_id',
+    name: 'clientId',
+    value: settings['clientId'],
+    suggestEnvVars: true,
+    suggestAliases: true
+})}}
+
+{{ forms.autosuggestField({
+    label: 'Client secret',
+    id: 'client_secret',
+    name: 'clientSecret',
+    value: settings['clientSecret'],
+    suggestEnvVars: true,
+    suggestAliases: true
+})}}
+
+{{ forms.autosuggestField({
+    label: 'Access token',
+    id: 'access_token',
+    name: 'accessToken',
+    value: settings['accessToken'],
+    suggestEnvVars: true,
+    suggestAliases: true
+})}}
