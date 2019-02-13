@@ -54,36 +54,76 @@ class Vimeo extends Field
     /**
      * @var boolean
      */
-    // public $title = true;
+    public $title = true;
 
     /**
      * @var boolean
      */
-    // public $description = true;
+    public $description = true;
 
 
     // Public Methods
     // =========================================================================
 
+    public function __construct($config = [])
+    {
+        if (isset($config['title'])) {
+            $config['title'] = (bool) $config['title'];
+        }
+        if (isset($config['description'])) {
+            $config['description'] = (bool) $config['description'];
+        }
+        parent::__construct($config);
+    }
+
+
     /**
      * @inheritdoc
      */
-    // public function rules()
-    // {
-    //     $rules = parent::rules();
-    //     $rules = array_merge($rules, [
-    //         ['someAttribute', 'string'],
-    //         ['someAttribute', 'default', 'value' => 'Some Default'],
-    //     ]);
-    //     return $rules;
-    // }
+    public function rules()
+    {
+        return [
+            ['title', 'boolean'],
+            ['description', 'boolean'],
+            [['title', 'description'], 'default', 'value' => false]
+        ];
+    }
+
+    public function getElementValidationRules(): array
+    {
+        return ['validateVimeoData'];
+    }
+
+    /**
+     * Validates the Vimeo data.
+     *
+     * @param ElementInterface $element
+     */
+    public function validateVimeoData(ElementInterface $element)
+    {
+        /** @var Element $element */
+        $model = $element->getFieldValue($this->handle);
+        $errors = $model->getErrors();
+        $model->validate();
+        foreach ($errors as $attribute => $error) {
+            foreach ($error as $message) {
+                $model->addError($attribute, Craft::t('craft-vimeo', $message));
+            }
+        }
+
+        if ($model->hasErrors()) {
+            $element->addModelErrors($model, 'vimeo');
+        }
+    }
+
+
 
     /**
      * @inheritdoc
      */
     public function getContentColumnType(): string
     {
-        return Schema::TYPE_STRING;
+        return Schema::TYPE_TEXT;
     }
 
     /**
@@ -92,10 +132,10 @@ class Vimeo extends Field
     public function normalizeValue($value, ElementInterface $element = null)
     {
         $model = new Film();
-        // $model->setRequired([
-        //     'title' => $this->title,
-        //     'description' => $this->description,
-        // ]);
+        $model->setRequired([
+            'title' => $this->title,
+            'description' => $this->description,
+        ]);
 
         if (empty($value)) {
             return $model;
@@ -105,18 +145,20 @@ class Vimeo extends Field
             if (empty($value['url'])) {
                 return null;
             }
+
             if (isset($value['prev']) && $value['url'] === $value['prev']) {
+
                 $model = CraftVimeo::getInstance()->vimeo->get($value, [
-                    // 'title' => $this->title,
-                    // 'description' => $this->description,
+                    'title' => $this->title,
+                    'description' => $this->description,
                 ]);
             } else {
                 $model = CraftVimeo::getInstance()->vimeo->get([
                     'prev' => $this->prev,
                     'url' => $value['url'],
                 ], [
-                    // 'title' => $this->title,
-                    // 'description' => $this->description,
+                    'title' => $this->title,
+                    'description' => $this->description,
                 ]);
             }
             $this->prev = $value['url'];
@@ -126,10 +168,10 @@ class Vimeo extends Field
             $model = new Film($json);
             $this->prev = $json['url'];
         }
-        // $model->setRequired([
-        //     'title' => $this->title,
-        //     'description' => $this->description,
-        // ]);
+        $model->setRequired([
+            'title' => $this->title,
+            'description' => $this->description,
+        ]);
 
         return $model;
     }
@@ -168,25 +210,20 @@ class Vimeo extends Field
         $id = Craft::$app->getView()->formatInputId($this->handle);
         $namespacedId = Craft::$app->getView()->namespaceInputId($id);
 
-        // Variables to pass down to our field JavaScript to let it namespace properly
-        $jsonVars = [
-            'id' => $id,
-            'name' => $this->handle,
-            'namespace' => $namespacedId,
-            'prefix' => Craft::$app->getView()->namespaceInputId(''),
-            ];
-        $jsonVars = Json::encode($jsonVars);
-        Craft::$app->getView()->registerJs("$('#{$namespacedId}-field').CraftVimeoVimeo(" . $jsonVars . ");");
-
         // Render the input template
         return Craft::$app->getView()->renderTemplate(
             'craft-vimeo/_components/fields/Vimeo_input',
             [
+                'prev' => $this->prev,
                 'name' => $this->handle,
                 'value' => $value,
                 'field' => $this,
                 'id' => $id,
                 'namespacedId' => $namespacedId,
+                'required' => [
+                    'title' => $this->title,
+                    'description' => $this->description,
+                ],
             ]
         );
     }

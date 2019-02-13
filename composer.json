@@ -19,7 +19,8 @@
   ],
   "require": {
     "craftcms/cms": "3.*",
-    "vimeo/vimeo-api": "^3.0"
+    "vimeo/vimeo-api": "^3.0",
+    "elvanto/litemoji": "^1.4"
   },
   "autoload": {
     "psr-4": {

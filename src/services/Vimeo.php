@@ -16,6 +16,8 @@ use GuzzleHttp\Client;
 
 use Craft;
 use craft\base\Component;
+use Vimeo\Vimeo as VimeoClient;
+use LitEmoji\LitEmoji;
 
 /**
  * @author    Thomas Sømoen
@@ -29,6 +31,22 @@ class Vimeo extends Component
     private static function cleanIt($value=null)
     {
         return str_replace(["."], '', trim($value));
+    }
+
+    protected function cleanTitle($title) : string
+    {
+        $title = LitEmoji::encodeShortcode($title);
+        $title = strip_tags($title);
+
+        return $title;
+    }
+
+    protected function cleanDescription($description) : string
+    {
+        $description = strip_tags($description);
+        $description = LitEmoji::encodeShortcode($description);
+
+        return $description;
     }
 
 
@@ -68,6 +86,8 @@ class Vimeo extends Component
         $prev = $post['prev'];
         unset($post['prev']);
 
+
+
         if (array_key_exists('title', $post) && empty($post['title'])) {
             unset($post['title']);
         }
@@ -76,13 +96,17 @@ class Vimeo extends Component
             unset($post['description']);
         }
 
-        if (array_key_exists('thumbnails', $post) && !empty($post['thumbnails'])) {
-            $post['thumbnails'] = json_decode($post['thumbnails'], true);
+        if (array_key_exists('images', $post) && !empty($post['images'])) {
+            $post['images'] = json_decode($post['images'], true);
+        }
+
+        if (array_key_exists('user', $post) && !empty($post['user'])) {
+            $post['user'] = json_decode($post['user'], true);
         }
 
         if (!array_key_exists('url', $post)) {
             $film = new Film();
-            // $film->setRequired($required);
+            $film->setRequired($required);
             $film->validate();
             return $film;
         }
@@ -92,33 +116,125 @@ class Vimeo extends Component
         }
 
         if (!empty($prev) && $prev == $post['url']) {
+            if (array_key_exists('title', $post)) {
+                $post['title'] = $this->cleanTitle($post['title']);
+            }
 
-            // if (array_key_exists('title', $post)) {
-            //     $post['title'] = $this->cleanTitle($post['title']);
-            // }
-            //
-            // if (array_key_exists('description', $post)) {
-            //     $post['description'] = $this->cleanDescription($post['description']);
-            // }
+            if (array_key_exists('description', $post)) {
+                $post['description'] = $this->cleanDescription($post['description']);
+            }
 
             $film = new Film($post);
-            // $youtube->setRequired($required);
+            $film->setRequired($required);
             return $film;
         }
 
         $code = $this->parseUrl($post['url']);
 
         $film = new Film($post);
-        // $film->setRequired($required);
+        $film->setRequired($required);
 
         if (strlen($code) !== 9) {
-            $film->addError('url', Craft::t('craft-youtube', 'Invalid Youtube url.'));
+            $film->addError('url', Craft::t('craft-vimeo', 'Invalid Vimeo url.'));
             return $film;
         }
 
-        $film->code = $code;
-        $settings = CraftVimeo::getInstance()->settings;
-        dd($settings);
-        exit;
+        try {
+            $film->code = $code;
+            $clientId = CraftVimeo::getInstance()->settings->getClientId();
+            $clientSecret = CraftVimeo::getInstance()->settings->getClientSecret();
+            $accessToken = CraftVimeo::getInstance()->settings->getAccessToken();
+
+            $client = new VimeoClient($clientId, $clientSecret, $accessToken);
+
+            $response = $client->request("/videos/{$code}", [], 'GET');
+
+
+            if ($response['status'] !== 200) {
+                if (isset($response['body']) && isset($response['body']['error']) && !empty($response['body']['error'])) {
+                    $film->addError('url', Craft::t('craft-vimeo', $response['body']['error']));
+                } else {
+                    $film->addError('url', Craft::t('craft-vimeo', 'Vimeo movie "{code}" doesn\'t exist', [ 'code' => $code ]));
+                }
+                return $film;
+            }
+            $props = [
+                'url' => $post['url'],
+                'code' =>  $code,
+            ];
+
+            if (isset($response['body'])) {
+                foreach ($response['body'] as $key => $value) {
+                    if (in_array($key, ['description', 'duration', 'width', 'height'])) {
+                        $props[$key] = $value;
+                    } else {
+                        if ($key === 'link') {
+                            $props['url'] = $value;
+                        }
+                        if ($key === 'name') {
+                            $props['title'] = $value;
+                        }
+                        if ($key === 'description') {
+                            $props['description'] = $value;
+                        }
+                        if ($key === 'pictures') {
+                            $props['images'] = [];
+                            if (isset($value['sizes'])) {
+                                $props['images'] = array_map(function($size) {
+                                    return [
+                                        'url' => $size['link'],
+                                        'width' => $size['width'],
+                                        'height' => $size['height'],
+                                    ];
+                                }, $value['sizes']);
+                            }
+                        }
+
+                        if ($key === 'user') {
+                            $props['user'] = [
+                                'url' => $value['link'],
+                                'location' => $value['location'],
+                                'name' => $value['name'],
+                            ];
+                        }
+                    }
+                }
+            }
+
+            return new Film($props);
+        } catch (\Exception $e) {
+            $film->addError('url', Craft::t('craft-vimeo', 'An error occurred fetching the vimeo movie'));
+        }
+        return $film;
     }
+
+    /*
+     * @return STRING
+     */
+     public function formatDuration($seconds)
+     {
+         try {
+             $dtF = new \DateTime('@0');
+             $dtT = new \DateTime("@$seconds");
+             $interval = $dtF->diff($dtT);
+
+             $duration = str_pad($interval->i, 2, '0', STR_PAD_LEFT).':'.str_pad($interval->s, 2, '0', STR_PAD_LEFT);
+             if ($interval->h > 0) {
+                 $duration = str_pad($interval->h, 2, '0', STR_PAD_LEFT).':'.$duration;
+             }
+             if ($interval->d > 0) {
+                 $duration = str_pad($interval->d, 2, '0', STR_PAD_LEFT).':'.$duration;
+             }
+             if ($interval->m > 0) {
+                 $duration = str_pad($interval->m, 2, '0', STR_PAD_LEFT).':'.$duration;
+             }
+             if ($interval->y > 0) {
+                 $duration = str_pad($interval->y, 2, '0', STR_PAD_LEFT).':'.$duration;
+             }
+             return $duration;
+         } catch (\Exception $e) {
+         }
+         return $seconds;
+     }
+
 }

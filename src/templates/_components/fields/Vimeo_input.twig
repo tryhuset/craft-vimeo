@@ -15,8 +15,6 @@
 
 {% import "_includes/forms" as forms %}
 
-{{ d(value) }}
-
 {{ forms.text({
     id: name~'-prev',
     name: name~'[prev]',
@@ -74,15 +72,22 @@
             {% endfor %}
         </ul>
     {% endif %}
-    {% if value.hasErrors('thumbnails') %}
+    {% if value.hasErrors('images') %}
         <ul class="errors">
-            {% for error in value.errors('thumbnails') %}
+            {% for error in value.errors('images') %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if value.hasErrors('user') %}
+        <ul class="errors">
+            {% for error in value.errors('user') %}
                 <li>{{ error }}</li>
             {% endfor %}
         </ul>
     {% endif %}
 
-    {% if value.code|default(false) %}
+    {% if value.code|default(false) and not value.hasErrors('url') %}
         {{ forms.text({
             id: name~'-code',
             name: name~'[code]',
@@ -98,9 +103,30 @@
             class: 'hidden'
         }) }}
         {{ forms.text({
-            id: name~'-thumbnails',
-            name: name~'[thumbnails]',
-            value: value.thumbnails|json_encode,
+            id: name~'-width',
+            name: name~'[width]',
+            value: value.width,
+            type: 'hidden',
+            class: 'hidden'
+        }) }}
+        {{ forms.text({
+            id: name~'-height',
+            name: name~'[height]',
+            value: value.height,
+            type: 'hidden',
+            class: 'hidden'
+        }) }}
+        {{ forms.text({
+            id: name~'-images',
+            name: name~'[images]',
+            value: value.images|json_encode,
+            type: 'hidden',
+            class: 'hidden'
+        }) }}
+        {{ forms.text({
+            id: name~'-user',
+            name: name~'[user]',
+            value: value.user|json_encode,
             type: 'hidden',
             class: 'hidden'
         }) }}
@@ -123,12 +149,14 @@
             }) }}
         {% endif %}
         <div style="margin-top: 10px;max-width: 480px;">
-            <div style="position: relative;padding-bottom: 56.25%;">
+            <div style="position: relative;padding-bottom: {{ (value.height / value.width * 100 ) }}%;">
                 <iframe
-                    width="480"
-                    height="270"
-                    src="//www.youtube.com/embed/{{ value.code }}?feature=oembed"
+                    width="{{ value.width }}"
+                    height="{{ value.height }}"
+                    src="//player.vimeo.com/video/{{ value.code }}"
                     frameborder="0"
+                    webkitallowfullscreen
+                    mozallowfullscreen
                     allowfullscreen
                     style="position: absolute;top: 0;left: 0;width: 100%;height: 100%;">
                 </iframe>
@@ -183,11 +211,28 @@
                     <label>{{ 'Duration'|t('craft-vimeo') }}</label>
                 </div>
                 <div class="input ltr {% if value.hasErrors('duration') %}errors{% endif %}">
-                    {#{ value.duration|youtube_duration }#}
+                    {{ value.duration|vimeo_duration }}
                 </div>
                 {% if value.hasErrors('duration') %}
                     <ul class="errors">
                         {% for error in value.errors('duration') %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if value.user %}
+            <div class="field">
+                <div class="heading">
+                    <label>{{ 'User'|t('craft-vimeo') }}</label>
+                </div>
+                <div class="input ltr {% if value.hasErrors('user') %}errors{% endif %}">
+                    {{ value.user.name }}
+                </div>
+                {% if value.hasErrors('user') %}
+                    <ul class="errors">
+                        {% for error in value.errors('user') %}
                             <li>{{ error }}</li>
                         {% endfor %}
                     </ul>

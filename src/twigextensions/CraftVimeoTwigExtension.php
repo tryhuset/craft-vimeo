@@ -38,7 +38,7 @@ class CraftVimeoTwigExtension extends \Twig_Extension
     public function getFilters()
     {
         return [
-            // new \Twig_SimpleFilter('someFilter', [$this, 'someInternalFunction']),
+            new \Twig_SimpleFilter('vimeo_duration', [$this, 'formatDuration']),
         ];
     }
 
@@ -57,10 +57,8 @@ class CraftVimeoTwigExtension extends \Twig_Extension
      *
      * @return string
      */
-    // public function someInternalFunction($text = null)
-    // {
-    //     $result = $text . " in the way";
-    //
-    //     return $result;
-    // }
+    public function formatDuration($duration)
+    {
+        return CraftVimeo::getInstance()->vimeo->formatDuration($duration);
+    }
 }

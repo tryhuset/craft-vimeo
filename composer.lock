@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c71e909e8a42587cf1f72afea842272e",
+    "content-hash": "4ade7333f770d85b2dc993bc69496c96",
     "packages": [
         {
             "name": "ankitpokhrel/tus-php",
