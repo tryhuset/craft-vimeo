@@ -67,10 +67,16 @@ class Vimeo extends Component
 
         $param = str_replace(['http://','https://', 'www.', '//'], '', $param);
 
-
         // normal vimeo url: vimeo.com/299818113
         if (strpos($param, 'vimeo.com/')===0) {
             if (preg_match('/vimeo\.com\/(?:clip:)?(\d+)/', $param, $match)) {
+                return $match[1];
+            }
+        }
+
+        // direct vimeo url: player.vimeo.com/video/299818113
+        if (strpos($param, 'player.vimeo.com/video/')===0) {
+            if (preg_match('/vimeo\.com\/video\/(?:clip:)?(\d+)/', $param, $match)) {
                 return $match[1];
             }
         }
@@ -85,8 +91,6 @@ class Vimeo extends Component
     {
         $prev = $post['prev'];
         unset($post['prev']);
-
-
 
         if (array_key_exists('title', $post) && empty($post['title'])) {
             unset($post['title']);
@@ -132,6 +136,7 @@ class Vimeo extends Component
         $code = $this->parseUrl($post['url']);
 
         $film = new Film($post);
+
         $film->setRequired($required);
 
         if (strlen($code) !== 9) {
@@ -168,9 +173,6 @@ class Vimeo extends Component
                     if (in_array($key, ['description', 'duration', 'width', 'height'])) {
                         $props[$key] = $value;
                     } else {
-                        if ($key === 'link') {
-                            $props['url'] = $value;
-                        }
                         if ($key === 'name') {
                             $props['title'] = $value;
                         }
