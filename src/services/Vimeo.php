@@ -26,6 +26,8 @@ use LitEmoji\LitEmoji;
  */
 class Vimeo extends Component
 {
+    static protected $cacheKey = 'apt_vimeo';
+
     // Private Methods
     // =========================================================================
     private static function cleanIt($value=null)
@@ -83,6 +85,45 @@ class Vimeo extends Component
         return null;
     }
 
+
+    protected function getFilmFromBody($props, $body)
+    {
+        if ($body) {
+            foreach ($body as $key => $value) {
+                if (in_array($key, ['description', 'duration', 'width', 'height'])) {
+                    $props[$key] = $value;
+                } else {
+                    if ($key === 'name') {
+                        $props['title'] = $value;
+                    }
+                    if ($key === 'description') {
+                        $props['description'] = $value;
+                    }
+                    if ($key === 'pictures') {
+                        $props['images'] = [];
+                        if (isset($value['sizes'])) {
+                            $props['images'] = array_map(function($size) {
+                                return [
+                                    'url' => $size['link'],
+                                    'width' => $size['width'],
+                                    'height' => $size['height'],
+                                ];
+                            }, $value['sizes']);
+                        }
+                    }
+
+                    if ($key === 'user') {
+                        $props['user'] = [
+                            'url' => $value['link'],
+                            'location' => $value['location'],
+                            'name' => $value['name'],
+                        ];
+                    }
+                }
+            }
+        }
+        return new Film($props);
+    }
 
     /*
      * @return mixed
@@ -144,6 +185,16 @@ class Vimeo extends Component
             return $film;
         }
 
+        $cacheKey = self::$cacheKey."{$code}";
+        $body = Craft::$app->cache->get($cacheKey);
+        if ($body) {
+            $props = $this->getFilmFromBody([
+                'url' => $post['url'],
+                'code' =>  $code,
+            ], $body);
+            return new Film($props);
+        }
+
         try {
             $film->code = $code;
             $clientId = CraftVimeo::getInstance()->settings->getClientId();
@@ -163,44 +214,15 @@ class Vimeo extends Component
                 }
                 return $film;
             }
+
             $props = [
                 'url' => $post['url'],
                 'code' =>  $code,
             ];
 
             if (isset($response['body'])) {
-                foreach ($response['body'] as $key => $value) {
-                    if (in_array($key, ['description', 'duration', 'width', 'height'])) {
-                        $props[$key] = $value;
-                    } else {
-                        if ($key === 'name') {
-                            $props['title'] = $value;
-                        }
-                        if ($key === 'description') {
-                            $props['description'] = $value;
-                        }
-                        if ($key === 'pictures') {
-                            $props['images'] = [];
-                            if (isset($value['sizes'])) {
-                                $props['images'] = array_map(function($size) {
-                                    return [
-                                        'url' => $size['link'],
-                                        'width' => $size['width'],
-                                        'height' => $size['height'],
-                                    ];
-                                }, $value['sizes']);
-                            }
-                        }
-
-                        if ($key === 'user') {
-                            $props['user'] = [
-                                'url' => $value['link'],
-                                'location' => $value['location'],
-                                'name' => $value['name'],
-                            ];
-                        }
-                    }
-                }
+                Craft::$app->cache->set($cacheKey, $response['body'], 600);
+                return $this->getFilmFromBody($props, $response['body']);
             }
 
             return new Film($props);
