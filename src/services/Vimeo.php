@@ -82,6 +82,14 @@ class Vimeo extends Component
                 return $match[1];
             }
         }
+
+        // direct vimeo url external: player.vimeo.com/external/299818113
+        if (strpos($param, 'player.vimeo.com/external/')===0) {
+            if (preg_match('/vimeo\.com\/external\/(?:clip:)?(\d+)/', $param, $match)) {
+                return $match[1];
+            }
+        }
+
         return null;
     }
 
