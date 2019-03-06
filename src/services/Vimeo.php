@@ -120,6 +120,10 @@ class Vimeo extends Component
                         }
                     }
 
+                    if ($key === 'files') {
+                        $props['files'] = $value;
+                    }
+
                     if ($key === 'user') {
                         $props['user'] = [
                             'url' => $value['link'],

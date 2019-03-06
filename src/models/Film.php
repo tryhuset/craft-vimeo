@@ -56,6 +56,11 @@ class Film extends Model
     public $images = [];
 
     /**
+     * @var array
+     */
+    public $files = [];
+
+    /**
      * @var string
      */
     public $title = '';
@@ -96,6 +101,26 @@ class Film extends Model
         $this->required = array_merge($this->required, $fields);
     }
 
+    public function hasDirectFile($quality)
+    {
+        $file = $this->getDirectFile($quality);
+        return !empty($file);
+    }
+
+    public function getDirectFile($quality)
+    {
+        $result = null;
+
+        foreach ($this->files as $file) {
+            if ($file['quality'] === $quality) {
+                $result = $file;
+                break;
+            }
+        }
+
+        return $result;
+    }
+
 
     /**
      * @inheritdoc
@@ -106,7 +131,7 @@ class Film extends Model
             [['title', 'url', 'title'], 'string'],
             [['width', 'height', 'duration'], 'number'],
             ['code', 'string', 'min' => 9, 'max' => 9],
-            [['images', 'user'], 'validateArray'],
+            [['images', 'user', 'files'], 'validateArray'],
         ];
         if ($this->required['title']) {
             $rules = array_merge($rules, [
