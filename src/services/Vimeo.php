@@ -157,10 +157,13 @@ class Vimeo extends Component
         }
 
         if (array_key_exists('url', $post) && empty($post['url'])) {
-            return null;
+            $film = new Film();
+            $film->setRequired($required);
+            $film->validate();
+            return $film;
         }
 
-        if (!empty($prev) && $prev == $post['url']) {
+        if (!empty($prev) && $prev == $post['url'] && !empty($post['code'])) {
             if (array_key_exists('title', $post)) {
                 $post['title'] = $this->cleanTitle($post['title']);
             }
