@@ -161,6 +161,10 @@ class Vimeo extends Component
             $post['user'] = json_decode($post['user'], true);
         }
 
+        if (array_key_exists('files', $post) && !empty($post['files'])) {
+            $post['files'] = json_decode($post['files'], true);
+        }
+
         if (!array_key_exists('url', $post)) {
             $film = new Film();
             $film->setRequired($required);

@@ -79,6 +79,13 @@
             {% endfor %}
         </ul>
     {% endif %}
+    {% if value.hasErrors('files') %}
+        <ul class="errors">
+            {% for error in value.errors('files') %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
     {% if value.hasErrors('user') %}
         <ul class="errors">
             {% for error in value.errors('user') %}
@@ -127,6 +134,13 @@
             id: name~'-user',
             name: name~'[user]',
             value: value.user|json_encode,
+            type: 'hidden',
+            class: 'hidden'
+        }) }}
+        {{ forms.text({
+            id: name~'-files',
+            name: name~'[files]',
+            value: value.files|json_encode,
             type: 'hidden',
             class: 'hidden'
         }) }}
@@ -248,10 +262,12 @@
         var input = document.getElementById('{{ namespacedId }}-url');
         var content = document.getElementById('{{ namespacedId }}-content');
 
-        clear.addEventListener('click', function() {
-            input.value = '';
-            content.parentNode.removeChild(content);
-            clear.parentNode.removeChild(clear);
-        });
+        if (clear) {
+            clear.addEventListener('click', function() {
+                input.value = '';
+                content.parentNode.removeChild(content);
+                clear.parentNode.removeChild(clear);
+            });
+        }
     })();
 </script>
