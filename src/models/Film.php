@@ -101,15 +101,27 @@ class Film extends Model
         $this->required = array_merge($this->required, $fields);
     }
 
-    public function hasDirectFile($quality)
+    public function hasDirectFile($quality, $order = 'small')
     {
-        $file = $this->getDirectFile($quality);
+        $file = $this->getDirectFile($quality, $order);
         return !empty($file);
     }
 
-    public function getDirectFile($quality)
+    public function getDirectFile($quality, $order = 'small')
     {
         $result = null;
+
+        usort($this->files, function($a, $b) use ($order) {
+            if ($a['size'] === $b['size']) {
+                return 0;
+            }
+
+            if ($order === 'small') {
+                return ($a['size'] < $b['size']) ? -1 : 1;
+            }
+
+            return ($a['size'] > $b['size']) ? -1 : 1;
+        });
 
         foreach ($this->files as $file) {
             if ($file['quality'] === $quality) {
