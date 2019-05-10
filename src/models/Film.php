@@ -142,7 +142,7 @@ class Film extends Model
         $rules = [
             [['title', 'url', 'title'], 'string'],
             [['width', 'height', 'duration'], 'number'],
-            ['code', 'string', 'min' => 9, 'max' => 9],
+            ['code', 'string', 'min' => 8, 'max' => 9],
             [['images', 'user', 'files'], 'validateArray'],
         ];
         if ($this->required['title']) {

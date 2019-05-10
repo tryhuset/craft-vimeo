@@ -199,7 +199,7 @@ class Vimeo extends Component
 
         $film->setRequired($required);
 
-        if (strlen($code) !== 9) {
+        if (strlen($code) !== 9 && strlen($code) !== 8) {
             $film->addError('url', Craft::t('craft-vimeo', 'Invalid Vimeo url.'));
             return $film;
         }
