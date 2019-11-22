@@ -163,7 +163,7 @@
             }) }}
         {% endif %}
         <div style="margin-top: 10px;max-width: 480px;">
-            <div style="position: relative;padding-bottom: {{ (value.height / value.width * 100 ) }}%;">
+            <div style="position: relative;padding-bottom: {{ (value.ratio * 100 ) }}%;">
                 <iframe
                     width="{{ value.width }}"
                     height="{{ value.height }}"

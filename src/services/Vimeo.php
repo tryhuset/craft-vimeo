@@ -216,32 +216,35 @@ class Vimeo extends Component
 
         try {
             $film->code = $code;
+            $useApi = CraftVimeo::getInstance()->settings->getUseApi();
             $clientId = CraftVimeo::getInstance()->settings->getClientId();
             $clientSecret = CraftVimeo::getInstance()->settings->getClientSecret();
             $accessToken = CraftVimeo::getInstance()->settings->getAccessToken();
-
-            $client = new VimeoClient($clientId, $clientSecret, $accessToken);
-
-            $response = $client->request("/videos/{$code}", [], 'GET');
-
-
-            if ($response['status'] !== 200) {
-                if (isset($response['body']) && isset($response['body']['error']) && !empty($response['body']['error'])) {
-                    $film->addError('url', Craft::t('craft-vimeo', $response['body']['error']));
-                } else {
-                    $film->addError('url', Craft::t('craft-vimeo', 'Vimeo movie "{code}" doesn\'t exist', [ 'code' => $code ]));
-                }
-                return $film;
-            }
 
             $props = [
                 'url' => $post['url'],
                 'code' =>  $code,
             ];
 
-            if (isset($response['body'])) {
-                Craft::$app->cache->set($cacheKey, $response['body'], 600);
-                return $this->getFilmFromBody($props, $response['body']);
+            if ($useApi) {
+                $client = new VimeoClient($clientId, $clientSecret, $accessToken);
+
+                $response = $client->request("/videos/{$code}", [], 'GET');
+
+
+                if ($response['status'] !== 200) {
+                    if (isset($response['body']) && isset($response['body']['error']) && !empty($response['body']['error'])) {
+                        $film->addError('url', Craft::t('craft-vimeo', $response['body']['error']));
+                    } else {
+                        $film->addError('url', Craft::t('craft-vimeo', 'Vimeo movie "{code}" doesn\'t exist', [ 'code' => $code ]));
+                    }
+                    return $film;
+                }
+
+                if (isset($response['body'])) {
+                    Craft::$app->cache->set($cacheKey, $response['body'], 600);
+                    return $this->getFilmFromBody($props, $response['body']);
+                }
             }
 
             return new Film($props);

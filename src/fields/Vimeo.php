@@ -67,12 +67,20 @@ class Vimeo extends Field
 
     public function __construct($config = [])
     {
-        if (isset($config['title'])) {
-            $config['title'] = (bool) $config['title'];
+        $useApi = CraftVimeo::getInstance()->settings->getUseApi();
+        if ($useApi) {
+            if (isset($config['title'])) {
+                $config['title'] = (bool) $config['title'];
+            }
+            if (isset($config['description'])) {
+                $config['description'] = (bool) $config['description'];
+            }
+        } else {
+            $config['title'] = false;
+            $config['description'] = false;
         }
-        if (isset($config['description'])) {
-            $config['description'] = (bool) $config['description'];
-        }
+
+
         parent::__construct($config);
     }
 
@@ -193,6 +201,7 @@ class Vimeo extends Field
         return Craft::$app->getView()->renderTemplate(
             'craft-vimeo/_components/fields/Vimeo_settings',
             [
+                'useApi' => CraftVimeo::getInstance()->settings->getUseApi(),
                 'field' => $this,
             ]
         );

@@ -17,13 +17,23 @@
 
 {% do view.registerAssetBundle("apt\\craftvimeo\\assetbundles\\craftvimeo\\CraftVimeoAsset") %}
 
+{{ forms.lightswitchField({
+    label: 'Use api',
+    id: 'use_api',
+    name: 'useApi',
+    value: true,
+    on: settings['useApi']|default(false),
+    errors: settings.errors('useApi'),
+}) }}
+
 {{ forms.autosuggestField({
     label: 'Client id',
     id: 'client_id',
     name: 'clientId',
     value: settings['clientId'],
     suggestEnvVars: true,
-    suggestAliases: true
+    suggestAliases: true,
+    errors: settings.errors('clientId'),
 })}}
 
 {{ forms.autosuggestField({
@@ -32,7 +42,8 @@
     name: 'clientSecret',
     value: settings['clientSecret'],
     suggestEnvVars: true,
-    suggestAliases: true
+    suggestAliases: true,
+    errors: settings.errors('clientSecret'),
 })}}
 
 {{ forms.autosuggestField({
@@ -41,5 +52,6 @@
     name: 'accessToken',
     value: settings['accessToken'],
     suggestEnvVars: true,
-    suggestAliases: true
+    suggestAliases: true,
+    errors: settings.errors('accessToken'),
 })}}

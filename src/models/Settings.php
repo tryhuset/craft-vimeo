@@ -25,6 +25,8 @@ class Settings extends Model
     // Public Properties
     // =========================================================================
 
+    public $useApi = false;
+
     /**
      * @var string
      */
@@ -48,11 +50,27 @@ class Settings extends Model
      */
     public function rules()
     {
+        if ($this->useApi) {
+            return [
+                [['useApi'], 'boolean'],
+                [['clientId', 'clientSecret', 'accessToken'], 'string'],
+                [['clientId', 'clientSecret', 'accessToken'], 'required'],
+                [['clientId', 'clientSecret', 'accessToken'], 'default', 'value' => ''],
+                [['useApi'], 'default', 'value' => false],
+            ];
+        }
         return [
+            [['useApi'], 'boolean'],
             [['clientId', 'clientSecret', 'accessToken'], 'string'],
-            [['clientId', 'clientSecret', 'accessToken'], 'required'],
             [['clientId', 'clientSecret', 'accessToken'], 'default', 'value' => ''],
+            [['useApi'], 'default', 'value' => false],
         ];
+    }
+
+    public function getUseApi(): bool
+    {
+        $value = Craft::parseEnv($this->useApi);
+        return boolval($value);
     }
 
     /**

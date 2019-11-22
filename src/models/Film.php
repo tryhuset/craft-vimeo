@@ -133,6 +133,14 @@ class Film extends Model
         return $result;
     }
 
+    public function getRatio()
+    {
+        if ($this->width > 0) {
+            return ($this->height / $this->width);
+        }
+        return 9 / 16;
+    }
+
 
     /**
      * @inheritdoc

@@ -17,20 +17,22 @@
 
 {% do view.registerAssetBundle("apt\\craftvimeo\\assetbundles\\craftvimeo\\CraftVimeoAsset") %}
 
-{{ forms.checkboxField({
-    label: 'Use title'|t('craft-vimeo'),
-    id: 'title',
-    name: 'title',
-    value: true,
-    checked: field['title'],
-    instructions: 'Check if you will use title'|t('craft-vimeo')
-})}}
+{% if useApi %}
+    {{ forms.checkboxField({
+        label: 'Use title'|t('craft-vimeo'),
+        id: 'title',
+        name: 'title',
+        value: true,
+        checked: field['title'],
+        instructions: 'Check if you will use title'|t('craft-vimeo')
+    })}}
 
-{{ forms.checkboxField({
-    label: 'Use description'|t('craft-vimeo'),
-    id: 'description',
-    name: 'description',
-    value: true,
-    checked: field['description'],
-    instructions: 'Check if you will use description'|t('craft-vimeo')
-})}}
+    {{ forms.checkboxField({
+        label: 'Use description'|t('craft-vimeo'),
+        id: 'description',
+        name: 'description',
+        value: true,
+        checked: field['description'],
+        instructions: 'Check if you will use description'|t('craft-vimeo')
+    })}}
+{% endif %}
