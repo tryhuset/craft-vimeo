@@ -137,6 +137,30 @@ class Vimeo extends Component
         return new Film($props);
     }
 
+    protected function getFilmFromMatch($props, $match)
+    {
+        $props['images'] = [];
+        foreach ($match as $key => $value) {
+            if (in_array($key, ['title', 'description', 'duration', 'width', 'height'])) {
+                $props[$key] = $value;
+            } else if(in_array($key, ['thumbnail_small', 'thumbnail_medium', 'thumbnail_large'])){
+                if (preg_match('/_(\d+)x(\d+)\.(\D{3})$/', $value, $matches)) {
+                    $props['images'][] = [
+                        'url' => $value,
+                        'width' => intval($matches[1]),
+                        'height' => intval($matches[2]),
+                    ];
+                } else if(preg_match('/_(\d+)\.(\D{3})$/', $value, $matches)) {
+                    $props['images'][] = [
+                        'url' => $value,
+                        'width' => intval($matches[1]),
+                    ];
+                }
+            }
+        }
+        return new Film($props);
+    }
+
     /*
      * @return mixed
      */
@@ -244,6 +268,16 @@ class Vimeo extends Component
                 if (isset($response['body'])) {
                     Craft::$app->cache->set($cacheKey, $response['body'], 600);
                     return $this->getFilmFromBody($props, $response['body']);
+                }
+            } else {
+                try {
+                    $content = file_get_contents("http://vimeo.com/api/v2/video/$code.php");
+                    $matches = unserialize($content);
+                    $match = array_shift($matches);
+                    if ($match) {
+                        return $this->getFilmFromMatch($props, $match);
+                    }
+                } catch (\Exception $e) {
                 }
             }
 
