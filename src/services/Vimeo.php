@@ -271,7 +271,7 @@ class Vimeo extends Component
                 }
             } else {
                 try {
-                    $content = file_get_contents("http://vimeo.com/api/v2/video/$code.php");
+                    $content = file_get_contents("https://vimeo.com/api/v2/video/$code.php");
                     $matches = unserialize($content);
                     $match = array_shift($matches);
                     if ($match) {
