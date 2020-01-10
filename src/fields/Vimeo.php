@@ -139,6 +139,10 @@ class Vimeo extends Field
      */
     public function normalizeValue($value, ElementInterface $element = null)
     {
+        if ($value instanceOf Film) {
+            return $value;
+        }
+
         $model = new Film();
         $model->setRequired([
             'title' => $this->title,
