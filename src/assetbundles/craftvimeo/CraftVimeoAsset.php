@@ -8,7 +8,7 @@
  * @copyright Copyright (c) 2019 Thomas Sømoen
  */
 
-namespace apt\craftvimeo\assetbundles\CraftVimeo;
+namespace apt\craftvimeo\assetbundles\craftvimeo;
 
 use Craft;
 use craft\web\AssetBundle;
