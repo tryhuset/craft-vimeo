@@ -14,11 +14,11 @@
 #}
 
 {% import "_includes/forms" as forms %}
-
+{{ d(value) }}
 {{ forms.text({
     id: name~'-prev',
     name: name~'[prev]',
-    value: prev|default(''),
+    value: value.url|default(''),
     type: 'hidden',
     class: 'hidden'
 }) }}

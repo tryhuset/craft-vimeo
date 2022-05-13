@@ -2,7 +2,7 @@
   "name": "apt/craft-vimeo",
   "description": "Add vimeo field",
   "type": "craft-plugin",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "keywords": [
     "craft",
     "cms",

@@ -153,12 +153,13 @@ class Film extends Model
             ['code', 'string', 'min' => 8, 'max' => 9],
             [['images', 'user', 'files'], 'validateArray'],
         ];
-        if ($this->required['title']) {
+
+        if ($this->required['title'] && !empty($this->url)) {
             $rules = array_merge($rules, [
                 ['title', 'required', 'message' => Craft::t('craft-vimeo', 'Title cannot be blank.')],
             ]);
         }
-        if ($this->required['description']) {
+        if ($this->required['description'] && !empty($this->url)) {
             $rules = array_merge($rules, [
                 ['description', 'required', 'message' => Craft::t('craft-vimeo', 'Description cannot be blank.')],
             ]);

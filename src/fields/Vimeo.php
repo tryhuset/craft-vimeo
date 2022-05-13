@@ -17,9 +17,7 @@ use apt\craftvimeo\models\Film;
 use Craft;
 use craft\base\ElementInterface;
 use craft\base\Field;
-use craft\helpers\Db;
 use yii\db\Schema;
-use craft\helpers\Json;
 
 /**
  * @author    Thomas Sømoen
@@ -30,11 +28,6 @@ class Vimeo extends Field
 {
     // Public Properties
     // =========================================================================
-
-    /**
-     * @var string
-     */
-     private $prev = '';
 
 
     // Static Methods
@@ -159,26 +152,23 @@ class Vimeo extends Field
             }
 
             if (isset($value['prev']) && $value['url'] === $value['prev']) {
-
                 $model = CraftVimeo::getInstance()->vimeo->get($value, [
                     'title' => $this->title,
                     'description' => $this->description,
                 ]);
             } else {
                 $model = CraftVimeo::getInstance()->vimeo->get([
-                    'prev' => $this->prev,
+                    'prev' => $value['prev'],
                     'url' => $value['url'],
                 ], [
                     'title' => $this->title,
                     'description' => $this->description,
                 ]);
             }
-            $this->prev = $value['url'];
         } else {
             $json = json_decode($value, true);
             unset($json['__model__']);
             $model = new Film($json);
-            $this->prev = $json['url'];
         }
         $model->setRequired([
             'title' => $this->title,
@@ -227,7 +217,7 @@ class Vimeo extends Field
         return Craft::$app->getView()->renderTemplate(
             'craft-vimeo/_components/fields/Vimeo_input',
             [
-                'prev' => $this->prev,
+                // 'prev' => $this->prev,
                 'name' => $this->handle,
                 'value' => $value,
                 'field' => $this,
