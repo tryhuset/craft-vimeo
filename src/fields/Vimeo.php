@@ -158,8 +158,8 @@ class Vimeo extends Field
                 ]);
             } else {
                 $model = CraftVimeo::getInstance()->vimeo->get([
-                    'prev' => $value['prev'],
-                    'url' => $value['url'],
+                    'prev' => $value['prev'] ?? '',
+                    'url' => $value['url'] ?? '',
                 ], [
                     'title' => $this->title,
                     'description' => $this->description,
