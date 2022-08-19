@@ -13,6 +13,7 @@ namespace apt\craftvimeo\models;
 use apt\craftvimeo\CraftVimeo;
 
 use Craft;
+use craft\helpers\App;
 use craft\base\Model;
 
 /**
@@ -48,7 +49,7 @@ class Settings extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules() : array
     {
         if ($this->useApi) {
             return [
@@ -69,7 +70,7 @@ class Settings extends Model
 
     public function getUseApi(): bool
     {
-        $value = Craft::parseEnv($this->useApi);
+        $value = App::parseEnv($this->useApi);
         return boolval($value);
     }
 
@@ -78,7 +79,7 @@ class Settings extends Model
      */
     public function getClientId(): string
     {
-        return Craft::parseEnv($this->clientId);
+        return App::parseEnv($this->clientId);
     }
 
     /**
@@ -86,7 +87,7 @@ class Settings extends Model
      */
     public function getClientSecret(): string
     {
-        return Craft::parseEnv($this->clientSecret);
+        return App::parseEnv($this->clientSecret);
     }
 
     /**
@@ -94,6 +95,6 @@ class Settings extends Model
      */
     public function getAccessToken(): string
     {
-        return Craft::parseEnv($this->accessToken);
+        return App::parseEnv($this->accessToken);
     }
 }

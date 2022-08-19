@@ -11,6 +11,9 @@
 namespace apt\craftvimeo\twigextensions;
 
 use apt\craftvimeo\CraftVimeo;
+use Twig\Extension\AbstractExtension;
+use Twig\TwigFilter;
+use Twig\TwigTest;
 
 use Craft;
 
@@ -19,7 +22,7 @@ use Craft;
  * @package   CraftVimeo
  * @since     1.0.0
  */
-class CraftVimeoTwigExtension extends \Twig_Extension
+class CraftVimeoTwigExtension extends AbstractExtension
 {
     // Public Methods
     // =========================================================================
@@ -38,7 +41,7 @@ class CraftVimeoTwigExtension extends \Twig_Extension
     public function getFilters()
     {
         return [
-            new \Twig_SimpleFilter('vimeo_duration', [$this, 'formatDuration']),
+            new TwigFilter('vimeo_duration', [$this, 'formatDuration']),
         ];
     }
 

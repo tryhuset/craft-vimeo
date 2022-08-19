@@ -37,11 +37,13 @@ use yii\base\Event;
  */
 class CraftVimeo extends Plugin
 {
-    // Static Properties
-    // =========================================================================
+    public bool $hasCpSettings = true;
 
     /**
-     * @var CraftVimeo
+     * Static property that is an instance of this plugin class so that it can be accessed via
+     * Twig::$plugin
+     *
+     * @var Imgixer
      */
     public static $plugin;
 
@@ -49,9 +51,11 @@ class CraftVimeo extends Plugin
     // =========================================================================
 
     /**
+     * To execute your plugin’s migrations, you’ll need to increase its schema version.
+     *
      * @var string
      */
-    public $schemaVersion = '1.0.0';
+    public string $schemaVersion = '1.0.0';
 
     // Public Methods
     // =========================================================================
@@ -109,7 +113,7 @@ class CraftVimeo extends Plugin
     /**
      * @inheritdoc
      */
-    protected function createSettingsModel()
+    protected function createSettingsModel(): ?Settings
     {
         return new Settings();
     }
