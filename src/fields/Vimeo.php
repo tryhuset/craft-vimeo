@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Craft Vimeo plugin for Craft CMS 3.x
  *
@@ -81,7 +82,7 @@ class Vimeo extends Field
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['title', 'boolean'],
@@ -130,9 +131,9 @@ class Vimeo extends Field
     /**
      * @inheritdoc
      */
-    public function normalizeValue($value, ElementInterface $element = null)
+    public function normalizeValue(mixed $value, ?ElementInterface $element = null): mixed
     {
-        if ($value instanceOf Film) {
+        if ($value instanceof Film) {
             return $value;
         }
 
@@ -181,15 +182,18 @@ class Vimeo extends Field
     /**
      * @inheritdoc
      */
-    public function serializeValue($value, ElementInterface $element = null)
+    public function serializeValue(mixed $value, ?ElementInterface $element = null): mixed
     {
+        if ($value instanceof Film) {
+            $value = $value->toArray();
+        }
         return parent::serializeValue($value, $element);
     }
 
     /**
      * @inheritdoc
      */
-    public function getSettingsHtml()
+    public function getSettingsHtml(): null|string
     {
         // Render the settings template
         return Craft::$app->getView()->renderTemplate(

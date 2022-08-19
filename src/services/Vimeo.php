@@ -235,6 +235,10 @@ class Vimeo extends Component
                 'url' => $post['url'],
                 'code' =>  $code,
             ], $body);
+            if ($props instanceof Film) {
+                return $props;
+            }
+
             return new Film($props);
         }
 
