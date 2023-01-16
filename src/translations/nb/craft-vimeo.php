@@ -16,4 +16,12 @@ return [
     'If you have changed the video, settings, captions or similar on vimeo.com.' => 'Dersom du har endret video, innstillinger, teksting eller liknende på vimeo.com.',
     'Vimeo cache' => 'Vimeo-hurtigbuffer',
     'Text tracks' => 'Teksting',
+    'Use title' => 'Bruk tittel',
+    'Check if you will use title' => 'Huk av dersom du vil bruke tittel',
+    'Use description' => 'Bruk beskrivelse',
+    'Check if you will use description' => 'Huk av dersom du vil bruke beskrivelse',
+    'Default text track language' => 'Forhåndsvalgt språk.',
+    'Select a default language if you want the video to show captions by default.' => 'Velg et språk dersom du ønsker at videoen skal vise teksting som standard.',
+    'Select language' => 'Velg språk',
+    'Preselected' => 'Forhåndsvalgt',
 ];

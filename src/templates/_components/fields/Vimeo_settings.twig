@@ -35,4 +35,16 @@
         checked: field['description'],
         instructions: 'Check if you will use description'|t('craft-vimeo')
     })}}
+
+    {{ forms.selectField({
+        label: 'Default text track language'|t('craft-vimeo'),
+        id: 'defaultLocale',
+        name: 'defaultLocale',
+        value: field['defaultLocale'],
+        options: [{
+            value: '',
+            label: 'Select language'|t('craft-vimeo'),
+        }]|merge(locales),
+        instructions: 'Select a default language if you want the video to show captions by default.'|t('craft-vimeo')
+    })}}
 {% endif %}

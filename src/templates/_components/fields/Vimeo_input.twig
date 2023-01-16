@@ -281,7 +281,12 @@
                 <div class="input ltr {% if value.hasErrors('textTracks') %}errors{% endif %}">
                     <ul>
                         {% for track in value.getTextTracks() %}
-                            <li>{{ track.label }}</li>
+                            <li>
+                                {{ track.label }}
+                                {% if track.default %}
+                                    ({{ 'Preselected'|t('craft-vimeo') }})
+                                {% endif %}
+                            </li>
                         {% endfor %}
                     </ul>
                 </div>

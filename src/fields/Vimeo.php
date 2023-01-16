@@ -55,6 +55,11 @@ class Vimeo extends Field
      */
     public $description = true;
 
+    /**
+     * @var boolean
+     */
+    public $defaultLocale = null;
+
 
     // Public Methods
     // =========================================================================
@@ -87,7 +92,9 @@ class Vimeo extends Field
         return [
             ['title', 'boolean'],
             ['description', 'boolean'],
-            [['title', 'description'], 'default', 'value' => false]
+            [['title', 'description'], 'default', 'value' => false],
+            ['defaultLocale', 'string'],
+            [['defaultLocale'], 'default', 'value' => null],
         ];
     }
 
@@ -138,6 +145,7 @@ class Vimeo extends Field
         }
 
         $model = new Film();
+        $model->defaultLocale = $this->defaultLocale;
         $model->setRequired([
             'title' => $this->title,
             'description' => $this->description,
@@ -158,6 +166,7 @@ class Vimeo extends Field
                 $model = CraftVimeo::getInstance()->vimeo->get($value, [
                     'title' => $this->title,
                     'description' => $this->description,
+                    'defaultLocale' => $this->defaultLocale,
                 ]);
             } else {
                 $model = CraftVimeo::getInstance()->vimeo->get([
@@ -167,6 +176,7 @@ class Vimeo extends Field
                 ], [
                     'title' => $this->title,
                     'description' => $this->description,
+                    'defaultLocale' => $this->defaultLocale,
                 ]);
             }
         } else {
@@ -178,6 +188,8 @@ class Vimeo extends Field
             'title' => $this->title,
             'description' => $this->description,
         ]);
+
+        $model->defaultLocale = $this->defaultLocale;
 
         return $model;
     }
@@ -198,11 +210,23 @@ class Vimeo extends Field
      */
     public function getSettingsHtml(): null|string
     {
+        $cpLanguage = Craft::$app->language;
+
+        $locales = array_map(function ($locale) use ($cpLanguage) {
+            $label = $locale->getDisplayName($cpLanguage);
+
+            return [
+                'label' => ucfirst($label),
+                'value' => $locale->getLanguageID(),
+            ];
+        }, Craft::$app->i18n->getAllLocales());
+
         // Render the settings template
         return Craft::$app->getView()->renderTemplate(
             'craft-vimeo/_components/fields/Vimeo_settings',
             [
                 'useApi' => CraftVimeo::getInstance()->settings->getUseApi(),
+                'locales' => $locales,
                 'field' => $this,
             ]
         );
@@ -211,7 +235,7 @@ class Vimeo extends Field
     /**
      * @inheritdoc
      */
-    public function getInputHtml($value, ElementInterface $element = null): string
+    public function getInputHtml(mixed $value, ?ElementInterface $element = null): string
     {
         // Register our asset bundle
         Craft::$app->getView()->registerAssetBundle(VimeoFieldAsset::class);

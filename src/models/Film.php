@@ -68,6 +68,11 @@ class Film extends Model
     /**
      * @var string
      */
+    public $defaultLocale = null;
+
+    /**
+     * @var string
+     */
     public $title = '';
 
     /**
@@ -146,27 +151,34 @@ class Film extends Model
         return 9 / 16;
     }
 
-    public function getTextTracks($default = ''): array
+    public function getTextTracks()
     {
         if (!count($this->textTracks)) {
             return [];
         }
 
+        $defaultLocale = $this->defaultLocale;
+
         $activeTracks = array_filter($this->textTracks, function ($track) {
             return $track['active'];
         });
 
-        $tracks = array_map(function ($track) use ($default) {
+        $tracks = array_map(function ($track) use ($defaultLocale) {
             $label = $track['display_language'];
             $label = str_replace('Norwegian Nynorsk', 'Nynorsk', $label);
             $label = str_replace('Norwegian Bokmål', 'Bokmål', $label);
+            $language = $track['language'];
+
+            if (($pos = strpos($language, '-')) !== false) {
+                $language = substr($language, 0, $pos);
+            }
 
             return [
                 'label' => $label,
                 'kind' => $track['type'],
-                'srcLang' => $track['language'],
+                'srcLang' => $language,
                 'src' => '/craft-vimeo/track?uri=' . $track['uri'],
-                'default' => ($label === $default),
+                'default' => ($language === $defaultLocale),
             ];
         }, $activeTracks);
 
