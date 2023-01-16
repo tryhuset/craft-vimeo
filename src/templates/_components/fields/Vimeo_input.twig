@@ -103,6 +103,13 @@
             {% endfor %}
         </ul>
     {% endif %}
+    {% if value.hasErrors('textTracks') %}
+        <ul class="errors">
+            {% for error in value.errors('textTracks') %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 
     {% if value.code|default(false) and not value.hasErrors('url') %}
         {{ forms.text({
@@ -263,15 +270,18 @@
                 {% endif %}
             </div>
         {% endif %}
-        {% if value.textTracks and value.textTracks is array %}
+
+        {% set textTracks = value.getTextTracks() %}
+
+        {% if value.textTracks and value.textTracks is array and textTracks|length %}
             <div class="field">
                 <div class="heading">
                     <label>{{ 'Text tracks'|t('craft-vimeo') }}</label>
                 </div>
                 <div class="input ltr {% if value.hasErrors('textTracks') %}errors{% endif %}">
                     <ul>
-                        {% for track in value.textTracks %}
-                            <li>{{ track.display_language }}</li>
+                        {% for track in value.getTextTracks() %}
+                            <li>{{ track.label }}</li>
                         {% endfor %}
                     </ul>
                 </div>
