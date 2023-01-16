@@ -49,6 +49,17 @@
     {% endif %}
 </div>
 
+{% if value.url|default(false) and useApi|default(false) %}
+	{{ forms.checkboxField({
+        label: 'Check to refresh vimeo data'|t('craft-vimeo'),
+        instructions: 'If you have changed the video, settings, captions or similar on vimeo.com.'|t('craft-vimeo'),
+        id: name~'-refresh',
+        name: name~'[refresh]',
+        value: true,
+        checked: false,
+    })}}
+{% endif %}
+
 <div id="vimeo-content">
     {% if value.hasErrors('url') %}
         <ul class="errors">
@@ -246,6 +257,27 @@
                 {% if value.hasErrors('user') %}
                     <ul class="errors">
                         {% for error in value.errors('user') %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if value.textTracks and value.textTracks is array %}
+            <div class="field">
+                <div class="heading">
+                    <label>{{ 'Text tracks'|t('craft-vimeo') }}</label>
+                </div>
+                <div class="input ltr {% if value.hasErrors('textTracks') %}errors{% endif %}">
+                    <ul>
+                        {% for track in value.textTracks %}
+                            <li>{{ track.display_language }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% if value.hasErrors('textTracks') %}
+                    <ul class="errors">
+                        {% for error in value.errors('textTracks') %}
                             <li>{{ error }}</li>
                         {% endfor %}
                     </ul>

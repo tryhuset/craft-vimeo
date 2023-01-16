@@ -12,4 +12,8 @@ return [
     'Invalid Vimeo url.' => 'Ugyldig Vimeo url.',
     'Vimeo movie "{code}" doesn\'t exist' => 'Vimeo "{code}" finnes ikke',
     'An error occurred fetching the vimeo movie' => 'Det oppstod en feil da vi skulle hente Vimeo-filmen',
+    'Check to refresh vimeo data' => 'Huk av for å oppdatere vimeodata.',
+    'If you have changed the video, settings, captions or similar on vimeo.com.' => 'Dersom du har endret video, innstillinger, teksting eller liknende på vimeo.com.',
+    'Vimeo cache' => 'Vimeo-hurtigbuffer',
+    'Text tracks' => 'Teksting',
 ];

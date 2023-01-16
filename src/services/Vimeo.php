@@ -12,12 +12,12 @@ namespace apt\craftvimeo\services;
 
 use apt\craftvimeo\CraftVimeo;
 use apt\craftvimeo\models\Film;
-use GuzzleHttp\Client;
 
 use Craft;
 use craft\base\Component;
 use Vimeo\Vimeo as VimeoClient;
 use LitEmoji\LitEmoji;
+use yii\caching\TagDependency;
 
 /**
  * @author    Thomas Sømoen
@@ -27,10 +27,11 @@ use LitEmoji\LitEmoji;
 class Vimeo extends Component
 {
     static protected $cacheKey = 'apt_vimeo';
+    static protected $cacheTag = 'apt_vimeo_tag';
 
     // Private Methods
     // =========================================================================
-    private static function cleanIt($value=null)
+    private static function cleanIt($value=null): string
     {
         return str_replace(["."], '', trim($value));
     }
@@ -55,11 +56,11 @@ class Vimeo extends Component
     // Public Methods
     // =========================================================================
 
-    public static function parseUrl($param='')
+    public static function parseUrl($param=''): ?string
     {
         $param = trim($param);
         if (empty($param)) {
-            return;
+            return null;
         }
 
         // ren videokode
@@ -93,8 +94,15 @@ class Vimeo extends Component
         return null;
     }
 
+    /**
+     * Clear all caches
+     */
+    public function clearAllCache(): void
+    {
+        TagDependency::invalidate(Craft::$app->cache, [self::$cacheTag]);
+    }
 
-    protected function getFilmFromBody($props, $body)
+    protected function getFilmFromBody($props, $body): Film
     {
         if ($body) {
             foreach ($body as $key => $value) {
@@ -137,7 +145,7 @@ class Vimeo extends Component
         return new Film($props);
     }
 
-    protected function getFilmFromMatch($props, $match)
+    protected function getFilmFromMatch($props, $match): Film
     {
         $props['images'] = [];
         foreach ($match as $key => $value) {
@@ -161,13 +169,25 @@ class Vimeo extends Component
         return new Film($props);
     }
 
+    public function getVimeoClient(): VimeoClient
+    {
+        $clientId = CraftVimeo::getInstance()->settings->getClientId();
+        $clientSecret = CraftVimeo::getInstance()->settings->getClientSecret();
+        $accessToken = CraftVimeo::getInstance()->settings->getAccessToken();
+        return new VimeoClient($clientId, $clientSecret, $accessToken);
+    }
+
+
     /*
      * @return mixed
      */
-    public function get($post, $required = [])
+    public function get($post, $required = []): Film
     {
         $prev = $post['prev'];
         unset($post['prev']);
+
+        $refresh = $post['refresh'] == '1';
+        unset($post['refresh']);
 
         if (array_key_exists('title', $post) && empty($post['title'])) {
             unset($post['title']);
@@ -229,25 +249,26 @@ class Vimeo extends Component
         }
 
         $cacheKey = self::$cacheKey."{$code}";
+
+        if ($refresh) {
+            TagDependency::invalidate(Craft::$app->cache, [$cacheKey]);
+        }
+
         $body = Craft::$app->cache->get($cacheKey);
         if ($body) {
-            $props = $this->getFilmFromBody([
+            $film = $this->getFilmFromBody([
                 'url' => $post['url'],
                 'code' =>  $code,
-            ], $body);
-            if ($props instanceof Film) {
-                return $props;
-            }
+            ], $body['body']);
 
-            return new Film($props);
+            $film->textTracks = $body['textTracks'];
+            return $film;
         }
+
 
         try {
             $film->code = $code;
             $useApi = CraftVimeo::getInstance()->settings->getUseApi();
-            $clientId = CraftVimeo::getInstance()->settings->getClientId();
-            $clientSecret = CraftVimeo::getInstance()->settings->getClientSecret();
-            $accessToken = CraftVimeo::getInstance()->settings->getAccessToken();
 
             $props = [
                 'url' => $post['url'],
@@ -255,7 +276,7 @@ class Vimeo extends Component
             ];
 
             if ($useApi) {
-                $client = new VimeoClient($clientId, $clientSecret, $accessToken);
+                $client = $this->getVimeoClient();
 
                 $response = $client->request("/videos/{$code}", [], 'GET');
 
@@ -270,8 +291,24 @@ class Vimeo extends Component
                 }
 
                 if (isset($response['body'])) {
-                    Craft::$app->cache->set($cacheKey, $response['body'], 600);
-                    return $this->getFilmFromBody($props, $response['body']);
+                    $film = $this->getFilmFromBody($props, $response['body']);
+
+                    $film->textTracks = $this->getTexttracks($code);
+
+                    // invalidate all cached tracks
+                    foreach ($film->textTracks as $track) {
+                        $cacheKeyUri = self::$cacheKey . "getTrack{$track['uri']}";
+                        TagDependency::invalidate(Craft::$app->cache, [$cacheKeyUri]);
+                    }
+
+                    $cacheValues = [
+                        'body' => $response['body'],
+                        'textTracks' => $film->textTracks,
+                    ];
+
+                    Craft::$app->cache->set($cacheKey, $cacheValues, 600, new TagDependency(['tags' => [self::$cacheTag, $cacheKey]]));
+
+                    return $film;
                 }
             } else {
                 try {
@@ -292,10 +329,67 @@ class Vimeo extends Component
         return $film;
     }
 
+    public function getTexttracks($code): array
+    {
+        $tracks = [];
+
+        try {
+            $client = $this->getVimeoClient();
+            $response = $client->request("/videos/{$code}/texttracks", [], 'GET');
+
+            if ($response['status'] !== 200) {
+                return [];
+            }
+
+            if (isset($response['body'])) {
+                if (isset($response['body']['data'])) {
+                    $tracks = $response['body']['data'];
+                }
+            }
+        } catch (\Throwable $th) {
+        }
+
+        return $tracks;
+    }
+
+    public function getTrack($uri): string
+    {
+        $cacheKey = self::$cacheKey . "getTrack{$uri}";
+        $useApi = CraftVimeo::getInstance()->settings->getUseApi();
+
+        $content = Craft::$app->cache->get($cacheKey);
+
+        if ($content) {
+            return $content;
+        }
+
+        if ($useApi) {
+            $useApi = CraftVimeo::getInstance()->settings->getUseApi();
+            $client = $this->getVimeoClient();
+
+            $response = $client->request($uri, [], 'GET');
+
+            if (isset($response['body']) ?? isset($response['body']['link'])) {
+                $expires = $response['body']['link_expires_time'];
+                $cacheDuration = $expires - time() - 20;
+
+                $content = @file_get_contents($response['body']['link']);
+
+                Craft::$app->cache->set($cacheKey, $content, $cacheDuration, new TagDependency(['tags' => [self::$cacheTag, $cacheKey]]));
+                return $content;
+            }
+
+            return '';
+        }
+
+        return '';
+    }
+
+
     /*
      * @return STRING
      */
-     public function formatDuration($seconds)
+     public function formatDuration($seconds): string
      {
          try {
              $dtF = new \DateTime('@0');

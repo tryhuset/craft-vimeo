@@ -152,7 +152,9 @@ class Vimeo extends Field
                 return $model;
             }
 
-            if (isset($value['prev']) && $value['url'] === $value['prev']) {
+            $refresh = $value['refresh'] ?? '';
+
+            if (isset($value['prev']) && $value['url'] === $value['prev'] && $refresh !== '1') {
                 $model = CraftVimeo::getInstance()->vimeo->get($value, [
                     'title' => $this->title,
                     'description' => $this->description,
@@ -160,6 +162,7 @@ class Vimeo extends Field
             } else {
                 $model = CraftVimeo::getInstance()->vimeo->get([
                     'prev' => $value['prev'] ?? '',
+                    'refresh' => $refresh,
                     'url' => $value['url'] ?? '',
                 ], [
                     'title' => $this->title,
@@ -216,6 +219,7 @@ class Vimeo extends Field
         // Get our id and namespace
         $id = Craft::$app->getView()->formatInputId($this->handle);
         $namespacedId = Craft::$app->getView()->namespaceInputId($id);
+        $useApi = CraftVimeo::getInstance()->settings->getUseApi();
 
         // Render the input template
         return Craft::$app->getView()->renderTemplate(
@@ -226,6 +230,7 @@ class Vimeo extends Field
                 'value' => $value,
                 'field' => $this,
                 'id' => $id,
+                'useApi' => $useApi,
                 'namespacedId' => $namespacedId,
                 'required' => [
                     'title' => $this->title,

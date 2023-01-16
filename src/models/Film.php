@@ -61,6 +61,11 @@ class Film extends Model
     public $files = [];
 
     /**
+     * @var array
+     */
+    public $textTracks = [];
+
+    /**
      * @var string
      */
     public $title = '';
@@ -84,30 +89,30 @@ class Film extends Model
     // Public Methods
     // =========================================================================
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->title;
     }
 
-    public function validateArray($attribute)
+    public function validateArray($attribute): void
     {
         if (!is_array($this->$attribute)) {
             $this->addError($attribute, Craft::t('craft-vimeo', '{attribute} must be an array', ['attribute' => Craft::t('craft-vimeo', $attribute)]));
         }
     }
 
-    public function setRequired($fields)
+    public function setRequired($fields): void
     {
         $this->required = array_merge($this->required, $fields);
     }
 
-    public function hasDirectFile($quality, $order = 'small')
+    public function hasDirectFile($quality, $order = 'small'): bool
     {
         $file = $this->getDirectFile($quality, $order);
         return !empty($file);
     }
 
-    public function getDirectFile($quality, $order = 'small')
+    public function getDirectFile($quality, $order = 'small'): ?string
     {
         $result = null;
 
@@ -133,12 +138,39 @@ class Film extends Model
         return $result;
     }
 
-    public function getRatio()
+    public function getRatio(): float
     {
         if ($this->width > 0) {
             return ($this->height / $this->width);
         }
         return 9 / 16;
+    }
+
+    public function getTextTracks($default = ''): array
+    {
+        if (!count($this->textTracks)) {
+            return [];
+        }
+
+        $activeTracks = array_filter($this->textTracks, function ($track) {
+            return $track['active'];
+        });
+
+        $tracks = array_map(function ($track) use ($default) {
+            $label = $track['display_language'];
+            $label = str_replace('Norwegian Nynorsk', 'Nynorsk', $label);
+            $label = str_replace('Norwegian Bokmål', 'Bokmål', $label);
+
+            return [
+                'label' => $label,
+                'kind' => $track['type'],
+                'srcLang' => $track['language'],
+                'src' => '/craft-vimeo/track?uri=' . $track['uri'],
+                'default' => ($label === $default),
+            ];
+        }, $activeTracks);
+
+        return array_values($tracks);
     }
 
 
@@ -151,7 +183,7 @@ class Film extends Model
             [['title', 'url', 'title'], 'string'],
             [['width', 'height', 'duration'], 'number'],
             ['code', 'string', 'min' => 8, 'max' => 9],
-            [['images', 'user', 'files'], 'validateArray'],
+            [['images', 'user', 'files', 'textTracks'], 'validateArray'],
         ];
 
         if ($this->required['title'] && !empty($this->url)) {

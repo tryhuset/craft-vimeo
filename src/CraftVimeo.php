@@ -20,9 +20,13 @@ use Craft;
 use craft\base\Plugin;
 use craft\services\Plugins;
 use craft\events\PluginEvent;
+use craft\events\RegisterUrlRulesEvent;
+use craft\events\RegisterCacheOptionsEvent;
 use craft\services\Fields;
+use craft\web\UrlManager;
 use craft\web\twig\variables\CraftVariable;
 use craft\events\RegisterComponentTypesEvent;
+use craft\utilities\ClearCaches;
 
 use yii\base\Event;
 
@@ -87,6 +91,29 @@ class CraftVimeo extends Plugin
                 $variable->set('craftVimeo', CraftVimeoVariable::class);
             }
         );
+
+        Event::on(
+            UrlManager::class,
+            UrlManager::EVENT_REGISTER_SITE_URL_RULES,
+            function (RegisterUrlRulesEvent $event) {
+                $event->rules['craft-vimeo/track'] = 'craft-vimeo/default/track';
+            }
+        );
+
+        if (Craft::$app->getRequest()->getIsCpRequest()) {
+            Event::on(
+                ClearCaches::class,
+                ClearCaches::EVENT_REGISTER_CACHE_OPTIONS,
+                function (RegisterCacheOptionsEvent $event) {
+                    $event->options[] = [
+                        'key' => 'craft-vimeo',
+                        'label' => Craft::t('craft-vimeo', 'Vimeo cache'),
+                        'action' => [CraftVimeo::$plugin->vimeo, 'clearAllCache'],
+                    ];
+                }
+            );
+        }
+
 
         Event::on(
             Plugins::class,
