@@ -68,6 +68,11 @@ class Settings extends Model
         ];
     }
 
+    /**
+     * Checks if the plugin is set to use the Vimeo api.
+     *
+     * @return bool
+     */
     public function getUseApi(): bool
     {
         $value = App::parseEnv($this->useApi);

@@ -94,11 +94,20 @@ class Film extends Model
     // Public Methods
     // =========================================================================
 
+    /**
+     * @inheritdoc
+     */
     public function __toString(): string
     {
         return $this->title;
     }
 
+    /**
+     * validateArray
+     *
+     * @param  mixed $attribute
+     * @return void
+     */
     public function validateArray($attribute): void
     {
         if (!is_array($this->$attribute)) {
@@ -106,18 +115,38 @@ class Film extends Model
         }
     }
 
+    /**
+     * setRequired
+     *
+     * @param  mixed $fields
+     * @return void
+     */
     public function setRequired($fields): void
     {
         $this->required = array_merge($this->required, $fields);
     }
 
+    /**
+     * Checks if film has a direct file of a given quality.
+     *
+     * @param  mixed $quality one of the quality keys used by Vimeo
+     * @param  mixed $order deterimines the sort order of the files
+     * @return bool
+     */
     public function hasDirectFile($quality, $order = 'small'): bool
     {
         $file = $this->getDirectFile($quality, $order);
         return !empty($file);
     }
 
-    public function getDirectFile($quality, $order = 'small'): ?string
+    /**
+     * Return a direct file of a given quality if it exists.
+     *
+     * @param  string $quality one of the quality keys used by Vimeo
+     * @param  string $order deterimines the sort order of the files
+     * @return string
+     */
+    public function getDirectFile(string $quality, string $order = 'small'): ?string
     {
         $result = null;
 
@@ -139,10 +168,18 @@ class Film extends Model
                 break;
             }
         }
+        if (isset($result['link'])) {
+            return $result['link'];
+        }
 
-        return $result;
+        return null;
     }
 
+    /**
+     * Return the aspect ratio of the film.
+     *
+     * @return float
+     */
     public function getRatio(): float
     {
         if ($this->width > 0) {
@@ -151,7 +188,12 @@ class Film extends Model
         return 9 / 16;
     }
 
-    public function getTextTracks()
+    /**
+     * Returns a list of text tracks
+     *
+     * @return array
+     */
+    public function getTextTracks(): array
     {
         if (!count($this->textTracks)) {
             return [];
