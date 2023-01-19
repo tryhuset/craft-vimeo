@@ -65,7 +65,9 @@ When you crate a new field you have three fields settings:
 <script src="https://player.vimeo.com/api/player.js"></script>
 ```
 
-## Use hour own player
+## Use your own player
+
+There are multiple methods to show the vimeo film in out own player. You can use twig filter to get values, or use php.
 
 ### Twig filters to get usable data
 
@@ -148,7 +150,7 @@ https://i.vimeocdn.com/video/..._100x75?r=pad
 
 #### srcset
 ```twig
-{{ entry.vimeo|vimeoPosterSrc }}
+{{ entry.vimeo|vimeo_poster_srcset }}
 ```
 output:
 ```
@@ -189,13 +191,23 @@ output:
 01:25
 ```
 
-#### get aspect ratio of film
+#### Get aspect ratio of film
 ```twig
 {{ block.vimeo|vimeo_ratio }}
 ```
 output:
 ```
 1.7763157894737
+```
+
+### Example of use with video tag.
+
+```twig
+<video src="{{ entry.vimeo|vimeo_source('sd') }}" poster="{{ entry.vimeo|vimeo_poster_src }}" >
+  {% for track in entry.vimeo|vimeo_text_tracks %}
+      <track kind="{{ track.kind }}" src="{{ track.src }}" srclang="{{ track.srcLang }}" label="{{ track.label }}" default="{{ track.default }}" />
+  {% endfor %}
+</video>
 ```
 
 ### Access field directly
