@@ -148,7 +148,7 @@ output:
 https://i.vimeocdn.com/video/..._100x75?r=pad
 ```
 
-#### srcset
+##### srcset
 ```twig
 {{ entry.vimeo|vimeo_poster_srcset }}
 ```
