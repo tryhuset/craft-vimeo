@@ -273,14 +273,14 @@
 
         {% set textTracks = value.getTextTracks() %}
 
-        {% if value.textTracks and value.textTracks is array and textTracks|length %}
+        {% if textTracks and textTracks is array and textTracks|length %}
             <div class="field">
                 <div class="heading">
                     <label>{{ 'Text tracks'|t('craft-vimeo') }}</label>
                 </div>
                 <div class="input ltr {% if value.hasErrors('textTracks') %}errors{% endif %}">
                     <ul>
-                        {% for track in value.getTextTracks() %}
+                        {% for track in textTracks %}
                             <li>
                                 {{ track.label }}
                                 {% if track.default %}
