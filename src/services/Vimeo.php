@@ -307,12 +307,6 @@ class Vimeo extends Component
 
         $film->setRequired($required);
 
-        // Validate vimeo code.
-        if (strlen($code) !== 9 && strlen($code) !== 8) {
-            $film->addError('url', Craft::t('craft-vimeo', 'Invalid Vimeo url.'));
-            return $film;
-        }
-
         // Data chache is used to prevent to many lookups
         $cacheKey = self::$cacheKey . "{$code}";
 

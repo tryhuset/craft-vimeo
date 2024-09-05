@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Craft Vimeo plugin for Craft CMS 3.x
  *
@@ -150,7 +151,7 @@ class Film extends Model
     {
         $result = null;
 
-        usort($this->files, function($a, $b) use ($order) {
+        usort($this->files, function ($a, $b) use ($order) {
             if ($a['size'] === $b['size']) {
                 return 0;
             }
@@ -236,7 +237,7 @@ class Film extends Model
         $rules = [
             [['title', 'url', 'title'], 'string'],
             [['width', 'height', 'duration'], 'number'],
-            ['code', 'string', 'min' => 8, 'max' => 9],
+            ['code', 'string', 'min' => 8],
             [['images', 'user', 'files', 'textTracks'], 'validateArray'],
         ];
 
