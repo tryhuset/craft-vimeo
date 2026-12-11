@@ -19,7 +19,7 @@
   ],
   "require": {
     "craftcms/cms": "^5.0.0",
-    "vimeo/vimeo-api": "^3.0.2"
+    "vimeo/vimeo-api": "^4.0.1"
   },
   "autoload": {
     "psr-4": {
